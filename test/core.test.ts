@@ -275,3 +275,18 @@ test('meal words do not empty a search, and impossible requests are explained in
   assert.equal(c.blockedRequest(soy, 'no chinese food today'), null);
   assert.equal(c.blockedRequest(egg, 'chicken biryani for two'), null);
 });
+
+test('Genie always reaches a summary when the model asks or stops early', async () => {
+  const script = [
+    { content: 'Sure, which city?' },
+    { content: '', tool_calls: [{ id: 'a', type: 'function', function: { name: 'add_to_cart', arguments: '{"dish_id":"D0001"}' } }] },
+    { content: 'Added it. Anything else?' },
+  ];
+  const fake = http.createServer((req, res) => { req.resume(); req.on('end', () => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', ...script.shift() } }] })); }); });
+  await new Promise<void>((r) => fake.listen(0, r));
+  Object.assign(process.env, { LLM_BASE_URL: `http://127.0.0.1:${(fake.address() as any).port}`, LLM_API_KEY: 'test', LLM_MODEL: 'fake' });
+  const say = async (token: string, message: string) => (await post('/api/chat', { message }, token)).text;
+  assert.match(await say(await newToken({ diet: 'veg', allergens: ['dairy'] }), 'a vegetarian dinner without dairy under 350'), /Reply \\"yes\\"/);
+  assert.match(await say(await newToken(), 'add that one'), /Reply \\"yes\\"/);
+  fake.close();
+});

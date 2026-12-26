@@ -78,6 +78,9 @@ export function blockedRequest(user: User, message: string, extra: Extra = {}) {
   if (!terms.length)
     terms = [...new Set(rows.map((d) => d.cuisine as string))].filter((n) => asked(n.toLowerCase())).map((n) => ({ label: `${n} food`, match: (d: any) => d.cuisine === n }));
   if (!terms.length) {
+    // A dish we serve elsewhere, on no open menu in this city.
+    const elsewhere = [...new Set((db.prepare('SELECT name FROM dishes').all() as any[]).map(base))].find((n) => asked(n.toLowerCase()));
+    if (elsewhere) return { what: elsewhere, why: 'is unavailable near you right now' };
     // A cuisine we serve elsewhere, with nothing open in this city.
     const missing = (db.prepare('SELECT DISTINCT cuisine FROM restaurants').all() as any[]).map((r) => r.cuisine as string)
       .find((n) => asked(`${n.toLowerCase()} food`) && !rows.some((d) => d.cuisine === n));
