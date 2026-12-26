@@ -60,6 +60,8 @@ curl -X POST http://localhost:3000/api/eval/token -H 'content-type: application/
 
 Verified locally with the MCP Inspector CLI (list tools, add to cart, preview) and the official SDK client (full order and cancel). Claude Desktop and Cursor configs above are not yet tried.
 
+Also verified on the live deployment with MCP Inspector 2.13.0: all 8 tools listed with input and output schemas.
+
 Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
 
 ## Deploy (Render)
