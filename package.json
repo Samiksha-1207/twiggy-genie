@@ -1,0 +1,31 @@
+{
+  "name": "twiggy-genie",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "eval": "tsx evals/run.ts",
+    "check": "tsx scripts/check-mcp.ts",
+    "traps": "tsx evals/traps.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "express": "^5.3.0",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy</title>
+<style>
+:root{--ink:#221a27;--plum:#3b1d4a;--accent:#f26419;--accent-d:#c94a06;--bg:#fbf8f4;--card:#fff;--line:#ece3d9;--muted:#766c7b;--green:#1f8a4c;--red:#b3352b;--xmas:#9e1b32;--shadow:0 6px 22px #3b1d4a12}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffb48a;outline-offset:2px}
+h1,h2,h3{line-height:1.2;margin:0}h2{font-size:21px;margin:28px 0 12px}
+.btn{padding:11px 18px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600}.btn:hover:not(:disabled){background:var(--accent-d)}
+.ghost{padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:600}
+input,select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.muted{color:var(--muted);font-size:13px}.warn{color:var(--red);font-size:13px}.good{color:var(--green);font-size:13px;font-weight:600}
+/* login */
+#authView{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.hero{background:radial-gradient(circle at 80% 15%,#6a3178 0,transparent 45%),var(--plum);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.hero h1{font-size:clamp(34px,4.4vw,54px)}.hero h1 span{color:#ffb27a}.hero p{margin:0;max-width:440px;color:#e6d8ee}
+.formwrap{display:flex;align-items:center;justify-content:center;padding:32px}
+.form{display:grid;gap:10px;width:min(380px,100%)}
+.tabs{display:flex;background:#f1e9df;border-radius:14px;padding:4px;gap:4px}.tabs button{flex:1;padding:8px 14px;border-radius:10px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px #0001}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* header */
+header{position:sticky;top:0;z-index:5;background:#fffffff2;border-bottom:1px solid var(--line)}
+.bar{max-width:1140px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px;color:var(--plum)}.logo span{color:var(--accent)}
+.where{font-size:13px;text-align:left;line-height:1.3;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.where b{display:block}
+nav{display:flex;gap:2px;margin-left:auto}nav button{padding:7px 12px;border-radius:10px;font-weight:600;color:var(--muted)}nav button[aria-current=page]{background:#fdeee3;color:var(--accent-d)}
+.cartbtn{background:var(--plum);color:#fff;border-radius:12px;padding:9px 16px;font-weight:700}
+main{max-width:1140px;margin:0 auto;padding:16px 16px 110px}
+/* home */
+.banner{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(120deg,var(--xmas),#6d1030 60%,#14532d);color:#fff;padding:28px 30px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.banner h1{font-size:clamp(24px,3.4vw,36px)}.banner p{margin:6px 0 14px;color:#ffe4e4}.banner .big{font-size:clamp(56px,9vw,100px);line-height:1}
+.banner button{background:#fff;color:var(--xmas);border-radius:12px;padding:10px 18px;font-weight:700}
+.cats{display:flex;gap:10px;overflow-x:auto;padding:18px 2px 4px}
+.cat{flex:none;width:96px;text-align:center;font-size:13px;font-weight:600}.cat i{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 6px;border-radius:50%;background:#fff;border:2px solid var(--line);font-style:normal;font-size:34px}.cat[aria-pressed=true] i{border-color:var(--accent);background:#fff1e8}
+.row{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 12px}.row>.card{flex:none;width:220px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.art{height:110px;display:grid;place-items:center;font-size:56px;position:relative}
+.body{padding:11px 13px;display:flex;flex-direction:column;gap:4px;flex:1}.body b{line-height:1.3}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px}
+.badge{position:absolute;left:8px;top:8px;background:#fff;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.filters input{flex:1;min-width:200px}.filters select{width:auto}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-size:13px;font-weight:600}.chip[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.rest{position:relative}.rest .art{height:130px;font-size:64px;width:100%}.heart{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;background:#fff;font-size:18px;color:var(--red)}
+.star{background:var(--green);color:#fff;border-radius:7px;padding:1px 7px;font-size:13px;font-weight:700;white-space:nowrap}
+.mark{display:inline-grid;place-items:center;width:13px;height:13px;border:2px solid var(--green);border-radius:3px;margin-right:6px;vertical-align:-1px}.mark::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--green)}
+.mark.nonveg{border-color:var(--red)}.mark.nonveg::after{background:var(--red)}.mark.egg{border-color:#c98a00}.mark.egg::after{background:#c98a00}
+.add{border:1px solid var(--accent);color:var(--accent-d);border-radius:10px;padding:4px 16px;font-weight:700;background:#fff}.add:hover{background:#fff1e8}
+.list{display:grid;gap:12px;max-width:720px}.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.coupon{border-style:dashed;border-color:var(--accent);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.progress{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0 4px}.progress span{height:6px;border-radius:9px;background:var(--line)}.progress span.on{background:var(--green)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+/* drawer and dialog */
+.shade{position:fixed;inset:0;background:#221a2770;z-index:20;display:flex;justify-content:flex-end}
+.drawer{width:min(420px,100%);height:100%;background:var(--bg);overflow:auto;padding:18px}
+.shade.center{justify-content:center;align-items:center;padding:14px}.dialog{width:min(520px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:20px;padding:20px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}.line>div:first-child{flex:1;min-width:0}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff}.step button{width:30px;height:30px;font-weight:700;color:var(--accent-d)}.step b{min-width:18px;text-align:center}
+.bill{display:flex;justify-content:space-between;padding:3px 0}.bill.pay{font-size:19px;font-weight:800;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+/* genie */
+.gbar{margin-top:16px;border-radius:22px;padding:20px;background:linear-gradient(120deg,var(--plum),#7a2f6d);color:#fff;box-shadow:0 10px 30px #3b1d4a40}.gbar h2{margin:0 0 12px}
+.gform{display:flex;gap:10px;flex-wrap:wrap}.gform input{flex:1;min-width:220px;border:0;padding:15px 16px;font-size:16px;color:var(--ink)}.gform .btn{padding:13px 24px}
+.gchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.gchips button{color:#fff;border:1px solid #ffffff66;border-radius:99px;padding:6px 13px;font-size:13px}.gchips button:hover{background:#ffffff22}
+#fab{position:fixed;right:18px;bottom:18px;z-index:10;background:var(--accent);color:#fff;border-radius:99px;padding:17px 28px;font-size:18px;font-weight:800;border:3px solid #fff;box-shadow:0 8px 28px #f2641999;animation:pulse 2s infinite}@keyframes pulse{50%{box-shadow:0 0 0 12px #f2641922}}
+#genie{position:fixed;right:18px;bottom:18px;z-index:11;width:min(420px,calc(100vw - 24px));height:min(620px,calc(100dvh - 90px));background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px #221a2740;display:flex;flex-direction:column;overflow:hidden}
+#genie>.head{margin:0;padding:10px 14px;background:var(--plum);color:#fff}
+#log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.msg{padding:9px 12px;border-radius:15px;white-space:pre-wrap;max-width:90%}.me{align-self:flex-end;background:var(--accent);color:#fff}.bot{align-self:flex-start;background:#f5efe8}.err{background:#fdecea;color:var(--red)}
+details{font-size:12px;color:var(--muted)}details div{font:11px ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;background:#f7f3ee;border-radius:8px;padding:6px;max-height:110px;overflow:auto}
+#send{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;z-index:30;max-width:90vw}
+@media(max-width:720px){#authView{grid-template-columns:1fr}.hero{padding:30px 22px}nav{order:5;margin:0;width:100%;justify-content:space-between}.cartbtn{margin-left:auto}.banner .big{display:none}.where{max-width:130px}}
+</style></head><body>
+
+<div id="authView" hidden>
+  <section class="hero">
+    <div class="logo" style="color:#fff">Twig<span>gy</span></div>
+    <h1>Good food, <span>your way.</span></h1>
+    <p>Browse, grab a Christmas offer, or just ask Genie. Everything respects your diet and allergies.</p>
+  </section>
+  <section class="formwrap">
+    <form id="auth" class="form">
+      <div class="tabs" id="modes"></div>
+      <input name="email" type="email" placeholder="Email" aria-label="Email" required>
+      <input name="password" type="password" placeholder="Password (8+ characters)" aria-label="Password" minlength="8" required>
+      <div id="signupFields"></div>
+      <button class="btn" id="authBtn">Log in</button>
+      <div id="authError" class="warn" role="alert"></div>
+    </form>
+  </section>
+</div>
+
+<div id="appView" hidden>
+  <header><div class="bar">
+    <div class="logo">Twig<span>gy</span></div>
+    <button class="where" id="where" title="Edit your profile"></button>
+    <div class="tabs" id="types"></div>
+    <nav id="nav"></nav>
+    <button class="cartbtn" id="cartbtn">Cart</button>
+  </div></header>
+  <main id="main"></main>
+  <button id="fab">✨ Ask Genie</button>
+  <section id="genie" hidden aria-label="Genie chat">
+    <div class="head"><b>✨ Genie</b><button id="speak" aria-pressed="false" title="Read replies aloud" style="color:#fff;margin-left:auto">🔇</button><button id="closeGenie" aria-label="Close chat" style="color:#fff">✕</button></div>
+    <div id="log" aria-live="polite"></div>
+    <form id="send"><button type="button" class="ghost" id="mic" aria-label="Speak your order" hidden>🎤</button><input id="text" placeholder="e.g. spicy, under ₹300" aria-label="Message" autocomplete="off" required><button class="btn">Send</button></form>
+  </section>
+</div>
+<div id="layer"></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) { if (v === undefined) continue; if (k.startsWith('on')) e[k] = v; else if (k in e && k !== 'style') e[k] = v; else e.setAttribute(k, v); }
+  e.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
+  return e;
+}
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch {} return null; };
+let token = null; try { token = localStorage.getItem('token'); } catch {}
+let me, mode = 'login', page = 'home', orderType = store('type') || 'delivery', coupon = store('coupon'), favs = store('favs') || [], busy = false;
+const filter = { q: '', cuisine: '', sort: 'rating', veg: false, cheap: false, fast: false, fav: false };
+const CUISINES = { 'Biryani': '🍛', 'North Indian': '🫓', 'South Indian': '🥞', 'Chinese': '🥡', 'Street Food': '🌮', 'Desserts': '🍨', 'Healthy': '🥗', 'Seafood': '🦐' };
+const ART = [[/biryani|rice|khichdi/i, '🍛'], [/dosa|upma|idli|vada/i, '🥞'], [/salad|quinoa|bowl/i, '🥗'], [/jamun|rasmalai|custard|brownie|chikki/i, '🍮'], [/prawn|crab|fish/i, '🦐'], [/chicken|mutton|rogan|egg/i, '🍗'], [/roll|paratha|bhature/i, '🌯'], [/puri|bhel|bhaji|dabeli/i, '🌮'], [/paneer|dal/i, '🍲']];
+const emoji = (name) => (ART.find(([re]) => re.test(name)) || [0, '🍽️'])[1];
+const tint = (text) => { let n = 0; for (const c of text) n = (n * 31 + c.charCodeAt(0)) % 360; return `background:linear-gradient(135deg,hsl(${n} 75% 90%),hsl(${(n + 50) % 360} 80% 80%))`; };
+const DIET = { veg: 'Vegetarian', jain: 'Jain', eggetarian: 'Eggetarian', nonveg: 'Non-veg' };
+const CITIES = ['Bengaluru', 'Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune'];
+const words = (s) => s[0] + s.slice(1).toLowerCase().replaceAll('_', ' ');
+
+async function api(path, method = 'GET', body) {
+  const res = await fetch('/api' + path, { method, headers: { 'content-type': 'application/json', ...(token && { authorization: 'Bearer ' + token }) }, body: body && JSON.stringify(body) });
+  const data = await res.json().catch(() => ({ error: 'The server needs a restart to load the new version.' }));
+  if (!res.ok) { if (res.status === 401 && path !== '/login') logout(); throw new Error(data.error); }
+  return data;
+}
+let toastTimer;
+const toast = (text) => { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => ($('toast').hidden = true), 3500); };
+const close = () => $('layer').replaceChildren();
+function overlay(kind, title, ...kids) {
+  const panel = h('div', { className: kind, role: 'dialog', 'aria-label': title }, h('div', { className: 'head' }, h('h3', {}, title), h('button', { className: 'ghost', onclick: close }, 'Close')), ...kids);
+  $('layer').replaceChildren(h('div', { className: 'shade' + (kind === 'dialog' ? ' center' : ''), onclick: (e) => { if (e.target === e.currentTarget) close(); } }, panel));
+  return panel;
+}
+document.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+
+/* account */
+function profileFields(v = {}) {
+  const select = (name, label, options, value) => { const s = h('select', { name, 'aria-label': label }, options.map(([val, text]) => h('option', { value: val }, text))); if (value) s.value = value; return s; };
+  return [
+    h('div', { className: 'two' }, select('city', 'City', CITIES.map((c) => [c, c]), v.city), select('diet', 'Diet', Object.entries(DIET), v.diet)),
+    h('input', { name: 'address', placeholder: 'Delivery address', value: v.address || '', 'aria-label': 'Delivery address' }),
+    h('input', { name: 'allergens', placeholder: 'Allergies, e.g. peanut, dairy', value: (v.allergens || []).join(', '), 'aria-label': 'Allergies' }),
+    h('input', { name: 'budget', type: 'number', min: 1, value: v.budget || 500, 'aria-label': 'Usual budget in rupees' }),
+  ];
+}
+const readProfile = (f) => ({ city: f.city, diet: f.diet, address: f.address, budget: Number(f.budget), allergens: f.allergens.split(',').map((s) => s.trim()).filter(Boolean) });
+function setMode(m) {
+  mode = m;
+  $('modes').replaceChildren(...[['login', 'Log in'], ['signup', 'Create account']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(k === mode), onclick: () => setMode(k) }, t)));
+  $('signupFields').replaceChildren(...(mode === 'signup' ? [h('div', { className: 'form' }, profileFields())] : []));
+  $('authBtn').textContent = mode === 'login' ? 'Log in' : 'Create account';
+  $('authError').textContent = '';
+}
+$('auth').onsubmit = async (e) => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  try {
+    token = (await api('/' + mode, 'POST', { email: f.email, password: f.password, ...(mode === 'signup' && readProfile(f)) })).token;
+    try { localStorage.setItem('token', token); } catch {}
+    e.target.reset(); start();
+  } catch (err) { $('authError').textContent = err.message; }
+};
+/* live tracking */
+let feed;
+async function listen() {
+  feed?.abort(); if (!token) return;
+  const control = (feed = new AbortController());
+  try {
+    const res = await fetch('/api/events', { headers: { authorization: 'Bearer ' + token }, signal: control.signal });
+    if (!res.ok) return;
+    const reader = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+    for (;;) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const parts = buf.split('\n\n'); buf = parts.pop();
+      for (const p of parts) {
+        if (!p.startsWith('data:')) continue;
+        const o = JSON.parse(p.slice(5));
+        const text = `🛵 Your order from ${o.restaurant_name}: ${words(o.status)}`;
+        say('bot', text); toast(text);
+        if (page === 'orders' && !$('layer').children.length) orders().catch(() => {});
+      }
+    }
+  } catch {}
+  if (!control.signal.aborted && token) setTimeout(listen, 5000);
+}
+async function greetUsual() {
+  const u = await api('/usual').catch(() => null);
+  if (u) add(h('div', { className: 'actions' }, h('button', { className: 'ghost', onclick: () => ask('my usual') }, `Your usual from ${u.restaurant_name}?`)));
+}
+function logout() {
+  if (token) fetch('/api/logout', { method: 'POST', headers: { authorization: `Bearer ${token}` } }).catch(() => {});
+  feed?.abort(); token = null; try { localStorage.removeItem('token'); } catch {} close(); $('log').replaceChildren(); $('genie').hidden = true; $('fab').hidden = false; start(); }
+function editProfile() {
+  const form = h('form', { className: 'form', style: 'width:100%' }, profileFields(me), h('button', { className: 'btn' }, 'Save'), h('button', { type: 'button', className: 'ghost', onclick: logout }, 'Log out'));
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    try { await api('/me', 'PUT', readProfile(Object.fromEntries(new FormData(form)))); close(); start(); toast('Profile saved'); }
+    catch (err) { toast(err.message); }
+  };
+  overlay('dialog', 'Your profile', form);
+}
+
+/* shell */
+async function start() {
+  $('authView').hidden = !!token; $('appView').hidden = !token;
+  if (!token) return setMode('login');
+  try { me = await api('/me'); } catch (err) { return toast(err.message); }
+  $('where').replaceChildren(h('b', {}, me.city + ' ▾'), h('span', { className: 'muted' }, DIET[me.diet] + (me.allergens.length ? ' · no ' + me.allergens.join(', ').replaceAll('_', ' ') : '')));
+  if (!$('log').children.length) { say('bot', 'Hi! Tell me what you feel like eating.'); greetUsual(); }
+  listen();
+  header(); go(page); cartCount();
+}
+function header() {
+  $('types').replaceChildren(...[['delivery', '🛵 Delivery'], ['takeaway', '🛍️ Takeaway']].map(([k, t]) => h('button', { 'aria-pressed': String(k === orderType), onclick: () => { orderType = k; store('type', k); header(); toast(k === 'takeaway' ? 'Takeaway: you collect it from the restaurant' : 'Delivery to ' + me.address); } }, t)));
+  $('nav').replaceChildren(...[['home', 'Home'], ['orders', 'Your orders'], ['offers', 'Offers']].map(([k, t]) => h('button', { 'aria-current': k === page ? 'page' : 'false', onclick: () => go(k) }, t)));
+}
+function go(p) { page = p; header(); ({ home, orders, offers })[p]().catch((err) => toast(err.message)); }
+$('where').onclick = editProfile;
+
+/* cart */
+async function cartCount() {
+  try { const c = await api('/cart'); const n = c.items.reduce((s, i) => s + i.quantity, 0); $('cartbtn').textContent = n ? `Cart · ${n} · ₹${c.total}` : 'Cart'; return c; } catch {}
+}
+async function setQty(id, quantity, replace_cart) {
+  try { await api('/cart/' + id, 'PUT', { quantity, replace_cart }); }
+  catch (err) {
+    if (/another restaurant/.test(err.message) && confirm('Your cart has food from another restaurant. Start a new cart?')) return setQty(id, quantity, true);
+    toast(err.message); return false;
+  }
+  await cartCount(); return true;
+}
+async function addDish(d, count = 1) {
+  const c = await api('/cart');
+  if (await setQty(d.dish_id, (c.items.find((i) => i.dish_id === d.dish_id)?.quantity || 0) + count)) { toast(d.name + ' added to cart'); return true; }
+}
+async function shareCart() {
+  try {
+    const { code } = await api('/group', 'POST');
+    const link = location.origin + '/group.html#' + code;
+    const box = h('input', { value: link, readOnly: true, 'aria-label': 'Group order link', onfocus: (e) => e.target.select() });
+    overlay('dialog', 'Order with friends', h('p', {}, 'Send this link. It works for 2 hours, and you still approve and pay.'), box,
+      h('button', { className: 'btn', style: 'margin-top:10px', onclick: () => { box.select(); navigator.clipboard?.writeText(link).then(() => toast('Link copied'), () => {}); } }, 'Copy link'));
+  } catch (e) { toast(e.message); }
+}
+async function openCart() {
+  const [c, list, friends] = await Promise.all([api('/cart'), api('/offers?type=' + orderType), api('/group')]);
+  if (!c.items.length) return overlay('drawer', 'Your cart', h('p', { className: 'muted' }, 'Your cart is empty. Add something tasty from the home page.'));
+  const applied = list.find((o) => o.code === coupon && o.eligible);
+  const change = async (i, q) => { await setQty(i.dish_id, q); openCart(); };
+  overlay('drawer', 'Your cart',
+    h('div', { className: 'box' }, h('b', {}, c.restaurant_name),
+      c.items.map((i) => h('div', { className: 'line' }, h('div', {}, i.name, h('div', { className: 'muted' }, '₹' + i.line_total)),
+        h('div', { className: 'step' }, h('button', { 'aria-label': 'Less', onclick: () => change(i, i.quantity - 1) }, '−'), h('b', {}, i.quantity), h('button', { 'aria-label': 'More', onclick: () => change(i, i.quantity + 1) }, '+'))))),
+    friends.map((p) => h('div', { className: 'muted' }, p.name + ' added ' + p.quantity + ' × ' + p.dish)),
+    h('button', { className: 'ghost', style: 'width:100%;margin-top:10px', onclick: shareCart }, '👥 Order with friends'),
+    h('h2', {}, 'Coupons'),
+    h('div', { className: 'list' }, list.map((o) => h('div', { className: 'box coupon' }, h('div', {}, h('b', {}, o.code), h('div', { className: o.eligible ? 'good' : 'muted' }, o.eligible ? 'Save ₹' + o.discount : o.reason)),
+      h('button', { className: 'ghost', disabled: !o.eligible, onclick: () => { coupon = applied?.code === o.code ? null : o.code; store('coupon', coupon); openCart(); } }, applied?.code === o.code ? 'Remove' : 'Apply')))),
+    h('h2', {}, 'Bill'),
+    h('div', { className: 'box' },
+      h('div', { className: 'bill' }, h('span', {}, 'Items'), h('span', {}, '₹' + c.total)),
+      applied && h('div', { className: 'bill good' }, h('span', {}, applied.code), h('span', {}, '−₹' + applied.discount)),
+      h('div', { className: 'bill pay' }, h('span', {}, 'To pay'), h('span', {}, '₹' + (c.total - (applied?.discount || 0)))),
+      h('div', { className: 'muted' }, orderType === 'takeaway' ? 'Takeaway from ' + c.restaurant_name : 'Delivery in about ' + c.eta_minutes + ' min to ' + me.address),
+      c.over_default_budget && h('div', { className: 'warn' }, 'This is over your usual budget.')),
+    h('button', { className: 'btn', style: 'width:100%;margin-top:14px', onclick: () => review(applied?.code) }, 'Review order'));
+}
+async function review(code) {
+  try {
+    const p = await api('/orders/preview', 'POST', { order_type: orderType, coupon: code });
+    const confirmBtn = h('button', { className: 'btn' }, 'Place order · ₹' + p.payable);
+    let sure = false;
+    confirmBtn.onclick = async () => {
+      if ((p.requires_high_value_confirmation || p.over_budget) && !sure) { sure = true; confirmBtn.textContent = (p.requires_high_value_confirmation ? 'Above ₹2,000' : 'Above your budget') + '. Tap again to confirm'; return; }
+      confirmBtn.disabled = true;
+      try { await api('/orders', 'POST', { confirmation_id: p.confirmation_id, confirm_high_value: sure }); coupon = null; store('coupon', null); close(); toast('Order placed!'); cartCount(); go('orders'); }
+      catch (err) { toast(err.message); confirmBtn.disabled = false; }
+    };
+    overlay('dialog', 'Confirm your order',
+      p.cart.items.map((i) => h('div', { className: 'bill' }, h('span', {}, i.quantity + ' × ' + i.name), h('span', {}, '₹' + i.line_total))),
+      p.discount ? h('div', { className: 'bill good' }, h('span', {}, p.coupon), h('span', {}, '−₹' + p.discount)) : null,
+      h('div', { className: 'bill pay' }, h('span', {}, 'To pay'), h('span', {}, '₹' + p.payable)),
+      h('p', { className: 'muted' }, `${p.address} · about ${p.eta_minutes} min`), confirmBtn);
+  } catch (err) { toast(err.message); }
+}
+$('cartbtn').onclick = () => openCart().catch((err) => toast(err.message));
+
+/* home */
+function genieBar() {
+  const input = h('input', { placeholder: 'Tell Genie what you want… “spicy, under ₹300, no peanuts”', 'aria-label': 'Ask Genie', autocomplete: 'off' });
+  const send = (text) => { if (!text) return; openGenie(true); ask(text); input.value = ''; };
+  const form = h('form', { className: 'gform', onsubmit: (e) => { e.preventDefault(); send(input.value.trim()); } }, input, h('button', { className: 'btn' }, 'Ask Genie'));
+  return h('section', { className: 'gbar' }, h('h2', {}, '✨ Genie: order by just saying it'), form,
+    h('div', { className: 'gchips' }, ['Something spicy under ₹300', 'Biryani for two', 'A light lunch', 'A dessert under ₹150'].map((t) => h('button', { type: 'button', onclick: () => send(t) }, t))));
+}
+function dishCard(d) {
+  return h('div', { className: 'card' },
+    h('div', { className: 'art', style: tint(d.name) }, emoji(d.name), d.times_ordered > 0 && h('span', { className: 'badge' }, `🔥 ordered ${d.times_ordered}×`)),
+    h('div', { className: 'body' }, h('b', {}, h('span', { className: 'mark ' + d.veg_type, title: d.veg_type }), d.name),
+      h('span', { className: 'muted' }, `${d.restaurant_name} · ★ ${d.rating} · ${d.eta_minutes} min`),
+      h('div', { className: 'foot' }, h('b', {}, '₹' + d.price), h('button', { className: 'add', onclick: () => addDish(d) }, 'Add'))));
+}
+async function home() {
+  const [top, past, live, now] = await Promise.all([api('/popular'), api('/orders'), api('/offers?type=' + orderType), api('/suggestions')]);
+  if (page !== 'home') return;
+  const xmas = live.some((o) => o.code === 'XMAS25');
+  const search = h('input', { type: 'search', placeholder: 'Search dishes or restaurants', 'aria-label': 'Search', value: filter.q });
+  let timer; search.oninput = () => { clearTimeout(timer); timer = setTimeout(() => { filter.q = search.value.trim(); restaurants(); }, 300); };
+  const sort = h('select', { 'aria-label': 'Sort', onchange: (e) => { filter.sort = e.target.value; restaurants(); } }, h('option', { value: 'rating' }, 'Top rated'), h('option', { value: 'time' }, 'Fastest first'));
+  sort.value = filter.sort;
+  const chip = (key, text) => h('button', { className: 'chip', 'aria-pressed': String(filter[key]), onclick: (e) => { filter[key] = !filter[key]; e.target.setAttribute('aria-pressed', String(filter[key])); restaurants(); } }, text);
+  const cats = h('div', { className: 'cats' }, Object.entries(CUISINES).map(([name, icon]) => h('button', { className: 'cat', 'aria-pressed': String(filter.cuisine === name), onclick: (e) => {
+    filter.cuisine = filter.cuisine === name ? '' : name;
+    cats.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    e.currentTarget.setAttribute('aria-pressed', String(!!filter.cuisine)); restaurants(); $('grid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } }, h('i', {}, icon), name)));
+  $('main').replaceChildren(...[
+    h('div', { className: 'banner' },
+      h('div', {}, h('h1', {}, xmas ? '🎄 Christmas feast is on' : 'What are you craving?'), h('p', {}, xmas ? '25% off up to ₹125 on orders of ₹299 or more. Until 2 January.' : 'Fresh food from restaurants near you.'),
+        xmas ? h('button', { onclick: () => { coupon = 'XMAS25'; store('coupon', coupon); toast('XMAS25 saved. It applies once your cart reaches ₹299.'); } }, 'Use XMAS25') : h('button', { onclick: () => go('offers') }, 'See offers')),
+      h('div', { className: 'big', 'aria-hidden': 'true' }, xmas ? '🎅' : '🍲')),
+    genieBar(),
+    cats,
+    now.dishes.length ? [h('h2', {}, now.greeting + ' · ' + now.title), h('div', { className: 'row' }, now.dishes.map(dishCard))] : null,
+    past.length ? [h('h2', {}, 'Order again'), h('div', { className: 'row' }, past.slice(0, 5).map((o) => h('div', { className: 'card' }, h('div', { className: 'body' }, h('b', {}, o.restaurant_name), h('span', { className: 'muted' }, o.items.map((i) => i.quantity + ' × ' + i.name).join(', ')), h('div', { className: 'foot' }, h('b', {}, '₹' + o.total), h('button', { className: 'add', onclick: () => reorder(o) }, 'Reorder'))))))] : null,
+    top.length ? [h('div', { className: 'head', style: 'margin:0' }, h('h2', {}, "People's choice"), h('button', { className: 'ghost', onclick: () => addDish(top[Math.floor(Math.random() * top.length)]) }, '🎲 Surprise me')), h('div', { className: 'row' }, top.map(dishCard))] : null,
+    h('h2', {}, 'Restaurants open now'),
+    h('div', { className: 'filters' }, search, sort, chip('veg', 'Pure veg dishes'), chip('cheap', 'Under ₹300'), chip('fast', 'Within 40 min'), chip('fav', '♥ Favourites')),
+    h('div', { className: 'grid', id: 'grid' })].flat().filter(Boolean));
+  await restaurants();
+}
+let seq = 0;
+async function restaurants() {
+  const mine = ++seq;
+  const query = new URLSearchParams({ q: filter.q, cuisine: filter.cuisine, veg: filter.veg, max_price: filter.cheap ? 300 : '', max_eta: filter.fast ? 40 : '' });
+  let { restaurants: list } = await api('/restaurants?' + query);
+  if (mine !== seq || !$('grid')) return;
+  if (filter.fav) list = list.filter((r) => favs.includes(r.restaurant_id));
+  if (filter.sort === 'time') list.sort((a, b) => a.travel_minutes - b.travel_minutes);
+  $('grid').replaceChildren(...list.map((r) => {
+    const fav = favs.includes(r.restaurant_id);
+    return h('div', { className: 'card rest' },
+      h('button', { className: 'art', style: tint(r.name), 'aria-label': 'Open menu of ' + r.name, onclick: () => openMenu(r) }, CUISINES[r.cuisine] || '🍽️'),
+      h('button', { className: 'heart', 'aria-label': fav ? 'Remove from favourites' : 'Add to favourites', onclick: () => { favs = fav ? favs.filter((x) => x !== r.restaurant_id) : [...favs, r.restaurant_id]; store('favs', favs); restaurants(); } }, fav ? '♥' : '♡'),
+      h('div', { className: 'body' }, h('div', { className: 'foot', style: 'padding:0' }, h('b', {}, r.name), h('span', { className: 'star' }, '★ ' + r.rating)),
+        h('span', { className: 'muted' }, `${r.cuisine} · ${r.travel_minutes} min away`),
+        h('span', { className: 'muted' }, r.dishes.slice(0, 3).map((d) => d.name).join(', ')),
+        h('div', { className: 'foot' }, h('span', { className: 'muted' }, 'from ₹' + Math.min(...r.dishes.map((d) => d.price))), h('button', { className: 'add', onclick: () => openMenu(r) }, 'View menu'))));
+  }));
+  if (!list.length) $('grid').append(h('p', { className: 'muted' }, 'No open restaurant matches these filters.'));
+}
+async function openMenu(r) {
+  try {
+    const m = await api('/restaurants/' + r.restaurant_id + '/menu');
+    overlay('dialog', r.name,
+      h('div', { className: 'muted' }, `${r.cuisine} · ★ ${r.rating} · ${m.dishes.length} dishes` + (m.hidden_for_diet_or_allergy ? ` · ${m.hidden_for_diet_or_allergy} hidden for your diet or allergies` : '')),
+      m.dishes.map((d) => h('div', { className: 'line' }, h('div', {}, h('span', { className: 'mark ' + d.veg_type, title: d.veg_type }), d.name,
+        h('div', { className: 'muted' }, `₹${d.price} · ★ ${d.rating} · ${d.eta_minutes} min` + (d.spice_level >= 4 ? ' · 🌶 spicy' : '') + (d.allergens.length ? ' · has ' + d.allergens.join(', ').replaceAll('_', ' ') : ''))),
+        h('button', { className: 'add', onclick: () => addDish(d) }, 'Add'))));
+  } catch (err) { toast(err.message); }
+}
+
+/* orders and offers */
+async function reorder(o) {
+  let added = 0;
+  for (const i of o.items) if (await setQty(i.dish_id, i.quantity)) added++;
+  if (added) openCart();
+}
+async function orders() {
+  const list = await api('/orders');
+  if (page !== 'orders') return;
+  $('main').replaceChildren(h('h2', {}, 'Your orders'), h('div', { className: 'list' }, list.length ? list.map((o) => {
+    const steps = ['PLACED', 'ACCEPTED', 'PREPARING', ...(o.order_type === 'takeaway' ? ['READY_FOR_PICKUP', 'PICKED_UP'] : ['OUT_FOR_DELIVERY', 'DELIVERED'])];
+    const at = steps.indexOf(o.status);
+    return h('div', { className: 'box' },
+      h('div', { className: 'head', style: 'margin:0' }, h('b', {}, o.restaurant_name), h('b', {}, '₹' + o.total)),
+      h('div', {}, o.items.map((i) => i.quantity + ' × ' + i.name).join(', ')),
+      h('div', { className: 'muted' }, `${new Date(o.placed_at).toLocaleString()} · ${words(o.order_type.toUpperCase())} · ${o.address}` + (o.discount ? ` · saved ₹${o.discount}` : '')),
+      at >= 0 && h('div', { className: 'progress' }, steps.map((_, i) => h('span', { className: i <= at ? 'on' : '' }))),
+      h('div', { className: at >= 0 ? 'good' : 'warn' }, words(o.status)),
+      h('div', { className: 'actions', style: 'margin-top:10px' }, h('button', { className: 'ghost', onclick: () => reorder(o) }, 'Reorder'),
+        (at === 0 || at === 1) && h('button', { className: 'ghost', onclick: async () => { if (!confirm('Cancel this order?')) return; try { await api('/orders/' + o.order_id + '/cancel', 'POST'); } catch (err) { toast(err.message); } orders(); } }, 'Cancel order')));
+  }) : h('p', { className: 'muted' }, 'No orders yet.')));
+}
+async function offers() {
+  const list = await api('/offers?type=' + orderType);
+  if (page !== 'offers') return;
+  $('main').replaceChildren(h('h2', {}, 'Offers and coupons'), h('div', { className: 'list' }, list.map((o) => h('div', { className: 'box coupon' },
+    h('div', {}, h('b', {}, o.title), h('div', { className: 'muted' }, o.detail), h('div', { className: 'good' }, o.code)),
+    h('button', { className: 'ghost', onclick: () => { coupon = o.code; store('coupon', coupon); toast(o.code + ' saved for your cart'); } }, 'Use')))));
+}
+
+/* genie */
+const add = (node) => { $('log').append(node); $('log').scrollTop = 1e9; return node; };
+const say = (who, text) => add(h('div', { className: 'msg ' + who }, text));
+const openGenie = (open) => { $('genie').hidden = !open; $('fab').hidden = open; if (open) $('text').focus(); };
+$('fab').onclick = () => openGenie(true); $('closeGenie').onclick = () => openGenie(false);
+async function ask(message) {
+  if (busy || !message) return;
+  busy = true; document.querySelectorAll('#log .actions').forEach((a) => a.remove());
+  say('me', message);
+  const wait = add(h('div', { className: 'muted' }, 'Genie is looking…'));
+  try {
+    const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ message, order_type: orderType }) });
+    if (!res.ok) throw new Error((await res.json()).error);
+    const reader = res.body.getReader(), dec = new TextDecoder(); let buf = '', last, live;
+    for (;;) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const parts = buf.split('\n\n'); buf = parts.pop();
+      for (const p of parts) {
+        const { type, data } = JSON.parse(p.slice(6));
+        if (type === 'tool_call') { last = h('details', {}, h('summary', {}, '⚙ ' + data.name.replaceAll('_', ' ')), h('div', {}, JSON.stringify(data.args))); add(last); }
+        if (type === 'tool_result' && last) { last.querySelector('summary').append(data.ok ? ' ✓' : ' ✗'); last.append(h('div', {}, data.text)); cartCount(); }
+        if (type === 'status') wait.textContent = data;
+        if (type === 'delta') { if (!live) live = say('bot', ''); live.textContent += data; $('log').scrollTop = 1e9; }
+        if (['delta_reset', 'tool_call', 'reply', 'error'].includes(type) && live) { live.remove(); live = null; }
+        if (type === 'error') say('bot err', data);
+        if (type === 'reply') {
+          say('bot', data); speak(data);
+          if (/Reply "yes"/.test(data)) add(h('div', { className: 'actions' }, h('button', { className: 'btn', onclick: () => ask('yes') }, 'Yes, place it'), h('button', { className: 'ghost', onclick: (e) => { e.target.parentNode.remove(); $('text').focus(); } }, 'Change')));
+        }
+      }
+      $('log').append(wait);
+    }
+  } catch (err) { say('bot err', err.message); }
+  wait.remove(); busy = false; cartCount(); if (page === 'orders') go('orders');
+}
+/* voice: the browser's own speech recognition and speech output */
+let speaking = false;
+function speak(text) {
+  if (!speaking || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replaceAll('•', '').replaceAll('×', ' times ').replaceAll('₹', 'rupees '));
+  u.lang = 'en-IN'; speechSynthesis.speak(u);
+}
+$('speak').onclick = () => { speaking = !speaking; $('speak').textContent = speaking ? '🔊' : '🔇'; $('speak').setAttribute('aria-pressed', String(speaking)); if (!speaking) window.speechSynthesis?.cancel(); };
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Recognition) {
+  const rec = new Recognition(); rec.lang = 'en-IN';
+  let listening = false;
+  $('mic').hidden = false;
+  $('mic').onclick = () => {
+    if (listening) return rec.stop();
+    window.speechSynthesis?.cancel(); rec.start(); listening = true; $('mic').textContent = '⏺';
+  };
+  rec.onresult = (e) => { if (!speaking) $('speak').click(); ask(e.results[0][0].transcript.trim()); };
+  rec.onerror = (e) => toast(e.error === 'not-allowed' ? 'Allow microphone access to order by voice' : 'I could not hear that. Try again.');
+  rec.onend = () => { listening = false; $('mic').textContent = '🎤'; };
+}
+$('send').onsubmit = (e) => { e.preventDefault(); if (busy) return; const m = $('text').value.trim(); $('text').value = ''; ask(m); };
+
+setInterval(() => { if (token && page === 'orders' && !$('layer').children.length) orders().catch(() => {}); }, 8000);
+start();
+</script></body></html>
