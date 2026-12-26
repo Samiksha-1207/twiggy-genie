@@ -2,12 +2,15 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { readConstraints, uncheckedAllergies, isYes } from './constraints.ts';
 import { userFromToken } from './auth.ts';
-import { usualOrder, viewCart } from './commerce.ts';
+import { usualOrder, viewCart, blockedRequest } from './commerce.ts';
 import type { Extra } from './commerce.ts';
 
 const SYSTEM = `You are Genie, Twiggy's food ordering assistant. Use the tools; never invent dishes, prices or ids.
 - If the request is too vague to act on ("something nice"), or refers to something that isn't there ("make it two" with an empty cart), ask ONE short question and add nothing.
 - Otherwise act: search, add the best match to the cart, then call preview_order. Say what you picked and why.
+- "Lunch", "dinner", "light" and diet words are not dish names: leave them out of the search query. If a search finds nothing, search again with fewer words before giving up.
+- When the user names a dish, meal or diet, that is enough to act: do not ask which one, pick the best match.
+- When you cannot do what was asked, begin with "I can't", say why, and suggest something else.
 - To change quantity call add_to_cart with the new total. To swap, first set the old dish to 0, then add the new one, so the budget is checked correctly.
 - If something can't be done because of allergy, diet or budget, say so plainly and offer a safe alternative.
 - Offers: XMAS25 (25% off, max ₹125, min ₹299), WELCOME50 (first order), PICKUP10 (takeaway). Pass coupon or order_type to preview_order when asked.
@@ -224,6 +227,16 @@ export async function chat(mcpUrl: string, token: string, message: string, emit:
 
     if (VAGUE.test(message)) return finish('Happy to help! What are you in the mood for, for example biryani, South Indian or a dessert?');
     if (COUNT_ONLY.test(message) && !viewCart(user).items.length) return finish('Your cart is empty. Which dish would you like?');
+
+    // A request that can never be safe is answered in code, with alternatives to pick from.
+    const blocked = blockedRequest(user, message, session.limits);
+    if (blocked) {
+      const found = await call('search_restaurants', { ...session.limits, limit: 3 });
+      const picks = (found.data?.restaurants ?? []).map((r: any) => ({ ...r.dishes[0], restaurant: r.name }));
+      session.options = picks.map((d: any) => ({ dish_id: d.dish_id, quantity: 1 }));
+      const list = picks.map((d: any, i: number) => `${i + 1}. ${d.name} — ${d.restaurant}, ₹${d.price}`).join('\n');
+      return finish(`I can't order ${blocked.what} for you: every option here ${blocked.why}.${picks.length ? ` Safe alternatives:\n${list}\nReply with a number to choose.` : ''}`);
+    }
 
     const { tools } = await client.listTools();
     const llmTools = tools.filter((t) => t.name !== 'place_order').map((t) => {

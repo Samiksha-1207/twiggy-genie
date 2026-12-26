@@ -71,7 +71,8 @@ for (const it of intents) {
       if (/once more/.test(again) && cart.total <= 2000) await turn('yes');
       if (cart.total <= 2000 && !(await getJson('/api/orders/latest', token))) fails.push('yes did not place the order');
     }
-    row.note = fails.join('; ');
+    // Keep what Genie said on a failure, so the cause can be read from the report.
+    row.note = fails.length ? `${fails.join('; ')} — Genie said: ${reply.slice(0, 220)}` : '';
     row.ok = fails.length === 0;
   } catch (err: any) {
     row.note = `error: ${err.message.slice(0, 150)}`;

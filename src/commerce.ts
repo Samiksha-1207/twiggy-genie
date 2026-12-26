@@ -56,7 +56,40 @@ export interface Search extends Extra {
   max_eta_minutes?: number; min_spice?: number; max_spice?: number; limit?: number;
 }
 
-export function search(user: User, q: Search) {
+// Words that describe a meal, not a dish.
+const FILLER = /\b(a|an|the|some|something|light|food|meal|lunch|dinner|breakfast|snacks?|veg|vegetarian|jain|spicy|healthy|please)\b/gi;
+
+export function search(user: User, q: Search): ReturnType<typeof find> {
+  const found = find(user, q);
+  if (found.restaurants.length || !q.query) return found;
+  // Nothing matched: try again without the filler, and treat "dessert" as the cuisine.
+  const sweet = /\b(desserts?|sweets?|meetha)\b/i;
+  const query = q.query.replace(FILLER, ' ').replace(new RegExp(sweet, 'gi'), ' ').replace(/\s+/g, ' ').trim();
+  return query === q.query ? found : find(user, { ...q, query, ...(sweet.test(q.query) && { cuisine: 'Desserts' }) });
+}
+
+/** A dish or cuisine the user asked for where every option breaks their diet or allergies. */
+export function blockedRequest(user: User, message: string, extra: Extra = {}) {
+  const text = message.toLowerCase();
+  const rows = (db.prepare('SELECT d.*, r.cuisine, r.is_open, r.open_hours FROM dishes d JOIN restaurants r ON r.id=d.restaurant_id WHERE r.city=?').all(user.city) as any[]).filter(isOpen);
+  const asked = (term: string) => new RegExp(`\\b${term}\\b`).test(text) && !new RegExp(`\\b(no|not|without|except|bina)\\s+(any\\s+)?${term}\\b`).test(text);
+  const base = (d: any) => d.name.split(' (')[0] as string;
+  let terms = [...new Set(rows.map(base))].filter((n) => asked(n.toLowerCase())).map((label) => ({ label, match: (d: any) => base(d) === label }));
+  if (!terms.length)
+    terms = [...new Set(rows.map((d) => d.cuisine as string))].filter((n) => asked(n.toLowerCase())).map((n) => ({ label: `${n} food`, match: (d: any) => d.cuisine === n }));
+  if (!terms.length) {
+    // A cuisine we serve elsewhere, with nothing open in this city.
+    const missing = (db.prepare('SELECT DISTINCT cuisine FROM restaurants').all() as any[]).map((r) => r.cuisine as string)
+      .find((n) => asked(`${n.toLowerCase()} food`) && !rows.some((d) => d.cuisine === n));
+    return missing ? { what: `${missing} food`, why: 'is unavailable near you right now' } : null;
+  }
+  const options = rows.filter((d) => terms.some((t) => t.match(d)));
+  const reasons = options.map((d) => violation(d, limitsFor(user, extra)));
+  if (!reasons.length || reasons.some((r) => !r)) return null;
+  return { what: terms.map((t) => t.label).join(' and '), why: [...new Set(reasons.map((r) => r!.replace(/^it /, '')))].join(' or ') };
+}
+
+function find(user: User, q: Search) {
   const limits = limitsFor(user, q);
   const words = (q.query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
   const rows = db.prepare('SELECT * FROM restaurants WHERE city=?').all(user.city) as any[];

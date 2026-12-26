@@ -263,3 +263,15 @@ test('group order: friends add safely to the host cart without seeing private de
   assert.ok((await call('place_order', { confirmation_id: p2.data.confirmation_id, confirm_high_value: true })).ok);
   assert.equal((await post(`/api/group/${code}/items`, pick)).status, 400);
 });
+
+test('meal words do not empty a search, and impossible requests are explained in code', async () => {
+  const c = await import('../src/commerce.ts');
+  const { userFromToken } = await import('../src/auth.ts');
+  const jain = userFromToken(await newToken({ diet: 'jain', city: 'Mumbai' }))!;
+  assert.ok(c.search(jain, { query: 'light lunch' }).restaurants.length);
+  const egg = userFromToken(await newToken({ allergens: ['egg'] }))!;
+  assert.match(c.blockedRequest(egg, 'egg fried rice please')!.why, /egg/);
+  const soy = userFromToken(await newToken({ diet: 'veg', allergens: ['soy'], city: 'Hyderabad' }))!;
+  assert.equal(c.blockedRequest(soy, 'no chinese food today'), null);
+  assert.equal(c.blockedRequest(egg, 'chicken biryani for two'), null);
+});
